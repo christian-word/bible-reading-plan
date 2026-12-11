@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>План чтения Библии</title>
+<style>
+:root{--paper:#fdfcf9;--ink:#1f2a37;--mute:#6b7280;--line:#d9d5ca;--accent:#2f5d62;--tint:#eef3f2}
+*{box-sizing:border-box}
+body{margin:0;background:#f1efe9;color:var(--ink);font:16px/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.app{display:grid;grid-template-columns:320px 1fr;gap:24px;max-width:1200px;margin:0 auto;padding:24px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:20px;align-self:start;position:sticky;top:16px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}
+.panel h1{font:600 20px/1.2 "Iowan Old Style",Georgia,serif;margin:0 0 16px}
+fieldset{border:0;margin:0 0 16px;padding:0}
+legend{font-weight:600;margin-bottom:6px;padding:0}
+label.opt{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer}
+.opt small{display:block;color:var(--mute)}
+input[type=date],input[type=number],input[type=text]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:4px;font:inherit;background:#fff}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font:inherit;cursor:pointer}
+.chip:hover,.chip:focus-visible{border-color:var(--accent);outline:none}
+.days{display:flex;gap:4px;flex-wrap:wrap}
+.days label{border:1px solid var(--line);border-radius:4px;padding:3px 8px;background:#fff;cursor:pointer}
+.days input{margin-right:4px}
+button.print{width:100%;padding:10px;border:0;border-radius:4px;background:var(--accent);color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}
+button.print:hover{background:#244a4e}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:32px 36px}
+.sheet h2{font-size:26px;margin:0 0 2px}
+.meta{color:var(--mute);margin:0 0 20px;font-size:15px}
+.week{break-inside:avoid;margin:0 0 18px}
+.week h3{font-size:15px;margin:0 0 4px;color:var(--accent);font-weight:600;border-bottom:1.5px solid var(--accent);padding-bottom:2px}
+table{width:100%;border-collapse:collapse}
+th{font-weight:600;font-size:13px;color:var(--mute);text-align:left;padding:3px 8px}
+td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.box{width:34px;font-size:20px;line-height:1;text-align:center}
+td.date{width:92px;white-space:nowrap;color:var(--mute)}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+
+.sheet.compact .weeks{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}
+.sheet.compact td{padding:2px 5px;font-size:13px}
+.sheet.compact td.box{width:22px;font-size:16px}
+.sheet.compact td.date{width:70px}
+.sheet.compact .week h3{font-size:13px}
+.sheet.compact .week{margin-bottom:12px}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.ex button{padding:7px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:4px;font:inherit;cursor:pointer}
+.ex button:hover{background:var(--tint)}
+.hint{color:var(--mute);font-size:12px;margin:6px 0 0}
+@media (max-width:640px){.sheet.compact .weeks{grid-template-columns:1fr}}
+
+.bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}
+.bar button.print{width:auto;padding:7px 16px}
+.bar .act{padding:6px 12px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:4px;font:inherit;cursor:pointer}
+.bar .act:hover{background:var(--tint)}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.bar .fmt{display:flex;align-items:center;gap:4px;cursor:pointer}
+.help{position:relative;margin-left:auto}
+.help summary{list-style:none;cursor:pointer;width:26px;height:26px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.help summary::-webkit-details-marker{display:none}
+.help div{position:absolute;right:0;top:34px;width:300px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:4px 14px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.help p{margin:10px 0;line-height:1.4}
+.panel{top:72px;max-height:calc(100vh - 88px);overflow-y:auto}
+@media (max-width:860px){.panel{max-height:none;overflow:visible}.bar{padding:8px 12px}}
+@media print{.bar{display:none}}
+@media (max-width:860px){.app{grid-template-columns:1fr}.panel{position:static}.sheet{padding:20px}}
+@media print{
+ body{background:#fff;font-size:12.5pt}
+ .app{display:block;padding:0;max-width:none}
+ .panel{display:none}
+ .sheet{border:0;padding:0;background:#fff}
+ td{padding:4px 6px}
+ @page{margin:14mm}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+ <button class="print" type="button" onclick="window.print()">Распечатать</button>
+ <span class="sep"></span>
+ <button type="button" class="act" onclick="exportCSV()">CSV</button>
+ <button type="button" class="act" onclick="exportTXT()">.txt</button>
+ <button type="button" class="act" onclick="exportICS()">.ics</button>
+ <button type="button" class="act" onclick="exportImages()">Картинки A4</button>
+ <label class="fmt"><input type="radio" name="imgf" value="png" checked>PNG</label>
+ <label class="fmt"><input type="radio" name="imgf" value="jpg">JPG</label>
+ <details class="help"><summary aria-label="Подсказки">?</summary>
+  <div>
+   <p><b>PDF:</b> нажмите «Распечатать» и в окне печати выберите «Сохранить как PDF».</p>
+   <p><b>Картинки:</b> по одному файлу на страницу A4. Браузер может спросить разрешение на скачивание нескольких файлов.</p>
+   <p><b>CSV</b> открывается в Excel и Google Таблицах, <b>.ics</b> добавляет дни чтения в календарь.</p>
+  </div>
+ </details>
+</header>
+<div class="app">
+<aside class="panel">
+ <h1>План чтения Библии</h1>
+
+ <fieldset><legend>Что читать</legend>
+  <label class="opt"><input type="radio" name="scope" value="all" checked>Вся Библия</label>
+  <label class="opt"><input type="radio" name="scope" value="nt">Только Новый Завет</label>
+  <label class="opt"><input type="radio" name="scope" value="ntpp">Новый Завет, Псалмы и Притчи</label>
+ </fieldset>
+
+ <fieldset><legend>Тип плана</legend>
+  <label class="opt"><input type="radio" name="type" value="seq">Последовательный<small>от первой книги до последней</small></label>
+  <label class="opt"><input type="radio" name="type" value="par" checked>Параллельный<small>каждый день: Ветхий и Новый Завет</small></label>
+  <label class="opt"><input type="radio" name="type" value="three">Три потока<small>Ветхий, Новый, Псалмы и Притчи</small></label>
+  <label class="opt"><input type="radio" name="type" value="kind">По типам книг<small>Закон, история, поэзия, пророки, Евангелия, послания</small></label>
+ </fieldset>
+
+ <fieldset><legend>Срок, дней</legend>
+  <input type="number" id="term" min="7" max="1500" value="365">
+  <div class="row">
+   <button type="button" class="chip" data-t="365">год</button>
+   <button type="button" class="chip" data-t="182">полгода</button>
+   <button type="button" class="chip" data-t="90">90 дней</button>
+  </div>
+ </fieldset>
+
+ <fieldset><legend>Дата старта</legend>
+  <input type="date" id="start">
+ </fieldset>
+
+ <fieldset><legend>Дни чтения</legend>
+  <div class="days" id="days"></div>
+  <small style="color:#6b7280">Остальные дни остаются «на догонялки».</small>
+ </fieldset>
+
+ <fieldset><legend>Вид</legend>
+  <label class="opt"><input type="checkbox" id="compact" checked>Компактный<small>две недели рядом, мельче шрифт</small></label>
+ </fieldset>
+
+ <fieldset><legend>Язык названий книг</legend>
+  <label class="opt"><input type="radio" name="lang" value="ru" checked>Русский</label>
+  <label class="opt"><input type="radio" name="lang" value="uk">Українська</label>
+ </fieldset>
+
+ <fieldset><legend>Для кого (необязательно)</legend>
+  <input type="text" id="who" placeholder="Имя">
+ </fieldset>
+</aside>
+
+<main class="sheet" id="out"></main>
+</div>
+
+<script>
+// [русское, украинское, глав, группа]
+const B=[
+["Бытие","Буття",50,"law"],["Исход","Вихід",40,"law"],["Левит","Левит",27,"law"],["Числа","Числа",36,"law"],["Второзаконие","Повторення Закону",34,"law"],
+["Иисус Навин","Ісус Навин",24,"hist"],["Судьи","Суддів",21,"hist"],["Руфь","Рут",4,"hist"],["1 Царств","1 Самуїлова",31,"hist"],["2 Царств","2 Самуїлова",24,"hist"],["3 Царств","1 Царів",22,"hist"],["4 Царств","2 Царів",25,"hist"],["1 Паралипоменон","1 Хроніки",29,"hist"],["2 Паралипоменон","2 Хроніки",36,"hist"],["Ездра","Ездра",10,"hist"],["Неемия","Неемія",13,"hist"],["Есфирь","Естер",10,"hist"],
+["Иов","Йов",42,"poet"],["Псалтирь","Псалми",150,"poet"],["Притчи","Приповісті",31,"poet"],["Екклесиаст","Екклезіяст",12,"poet"],["Песнь Песней","Пісня над піснями",8,"poet"],
+["Исаия","Ісая",66,"proph"],["Иеремия","Єремія",52,"proph"],["Плач Иеремии","Плач Єремії",5,"proph"],["Иезекииль","Єзекіїль",48,"proph"],["Даниил","Даниїл",12,"proph"],["Осия","Осія",14,"proph"],["Иоиль","Йоїл",3,"proph"],["Амос","Амос",9,"proph"],["Авдий","Овдій",1,"proph"],["Иона","Йона",4,"proph"],["Михей","Міхей",7,"proph"],["Наум","Наум",3,"proph"],["Аввакум","Авакум",3,"proph"],["Софония","Софонія",3,"proph"],["Аггей","Огій",2,"proph"],["Захария","Захарія",14,"proph"],["Малахия","Малахія",4,"proph"],
+["Матфея","Матвія",28,"gosp"],["Марка","Марка",16,"gosp"],["Луки","Луки",24,"gosp"],["Иоанна","Івана",21,"gosp"],["Деяния","Дії",28,"gosp"],
+["Римлянам","Римлян",16,"epis"],["1 Коринфянам","1 Коринтян",16,"epis"],["2 Коринфянам","2 Коринтян",13,"epis"],["Галатам","Галатів",6,"epis"],["Ефесянам","Ефесян",6,"epis"],["Филиппийцам","Филип'ян",4,"epis"],["Колоссянам","Колосян",4,"epis"],["1 Фессалоникийцам","1 Солунян",5,"epis"],["2 Фессалоникийцам","2 Солунян",3,"epis"],["1 Тимофею","1 Тимофія",6,"epis"],["2 Тимофею","2 Тимофія",4,"epis"],["Титу","Тита",3,"epis"],["Филимону","Филимона",1,"epis"],["Евреям","Євреїв",13,"epis"],["Иакова","Якова",5,"epis"],["1 Петра","1 Петра",5,"epis"],["2 Петра","2 Петра",3,"epis"],["1 Иоанна","1 Івана",5,"epis"],["2 Иоанна","2 Івана",1,"epis"],["3 Иоанна","3 Івана",1,"epis"],["Иуды","Юди",1,"epis"],
+["Откровение","Одкровення",22,"rev"]
+];
+const NT0=39, PS=18, PR=19;
+const T={
+ ru:{ot:"Ветхий Завет",nt:"Новый Завет",wis:"Псалмы и Притчи",read:"Чтение",day:"День",title:"План чтения Библии",wk:"Неделя",loc:"ru-RU",date:"Дата",wd:"День недели",pre:"Чтение: ",ord:"Порядок: ",
+  summ:(n,c,p)=>`${n} дней чтения, ${c} глав, в среднем ${p} в день`,none:"Выберите хотя бы один день чтения.",who:"Для: "},
+ uk:{ot:"Старий Заповіт",nt:"Новий Заповіт",wis:"Псалми й Приповісті",read:"Читання",day:"День",title:"План читання Біблії",wk:"Тиждень",loc:"uk-UA",date:"Дата",wd:"День тижня",pre:"Читання: ",ord:"Порядок: ",
+  summ:(n,c,p)=>`${n} днів читання, ${c} розділів, у середньому ${p} на день`,none:"Оберіть хоча б один день читання.",who:"Для: "}
+};
+const $=s=>document.querySelector(s), val=n=>document.querySelector(`input[name=${n}]:checked`).value;
+
+// чекбоксы дней недели (Пн..Вс), по умолчанию Пн-Сб
+const dn=[["Пн",1],["Вт",2],["Ср",3],["Чт",4],["Пт",5],["Сб",6],["Вс",0]];
+$("#days").innerHTML=dn.map(([n,v])=>`<label><input type="checkbox" value="${v}" ${v!==0?"checked":""}>${n}</label>`).join("");
+
+// дата по умолчанию: ближайший понедельник (или сегодня)
+const t0=new Date(); $("#start").value=`${t0.getFullYear()}-${String(t0.getMonth()+1).padStart(2,"0")}-${String(t0.getDate()).padStart(2,"0")}`;
+
+function chapters(idx){const a=[];idx.forEach(i=>{for(let c=1;c<=B[i][2];c++)a.push([i,c])});return a}
+
+function streams(scope,type){
+ let idx=B.map((_,i)=>i);
+ if(scope==="nt")idx=idx.filter(i=>i>=NT0);
+ if(scope==="ntpp")idx=idx.filter(i=>i>=NT0||i===PS||i===PR);
+ const ot=idx.filter(i=>i<NT0), nt=idx.filter(i=>i>=NT0);
+ if(type==="seq")return[{k:"read",ch:chapters(idx)}];
+ if(type==="kind"){
+  const order=["law","hist","poet","proph","gosp","epis","rev"];
+  const o=[];order.forEach(g=>idx.forEach(i=>{if(B[i][3]===g)o.push(i)}));
+  return[{k:"read",ch:chapters(o)}];
+ }
+ if(type==="par")return[{k:"ot",ch:chapters(ot)},{k:"nt",ch:chapters(nt)}].filter(s=>s.ch.length);
+ const wis=idx.filter(i=>i===PS||i===PR), ot2=ot.filter(i=>i!==PS&&i!==PR);
+ return[{k:"ot",ch:chapters(ot2)},{k:"nt",ch:chapters(nt)},{k:"wis",ch:chapters(wis)}].filter(s=>s.ch.length);
+}
+
+function fmt(list,L){
+ const li=L==="uk"?1:0, runs=[];
+ list.forEach(([b,c])=>{const r=runs[runs.length-1];if(r&&r.b===b&&c===r.e+1)r.e=c;else runs.push({b,s:c,e:c})});
+ return runs.map(r=>{const n=B[r.b][li];if(B[r.b][2]===1)return n;return n+" "+(r.e>r.s?r.s+"–"+r.e:r.s)}).join("; ");
+}
+
+function monday(d){const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));x.setHours(0,0,0,0);return x}
+
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fm=tr=>({full:new Intl.DateTimeFormat(tr.loc,{weekday:"short",day:"numeric",month:"short"}),
+ short:new Intl.DateTimeFormat(tr.loc,{weekday:"short",day:"2-digit",month:"2-digit"}),
+ long:new Intl.DateTimeFormat(tr.loc,{weekday:"long"}),
+ wk:new Intl.DateTimeFormat(tr.loc,{day:"numeric",month:"long"})});
+
+// Модель плана: из неё строятся экран, печать, CSV, TXT, ICS и картинки
+function build(){
+ const L=val("lang"), tr=T[L], scope=val("scope"), type=val("type");
+ const term=Math.max(7,Math.min(1500,parseInt($("#term").value)||365));
+ const wd=[...document.querySelectorAll("#days input:checked")].map(i=>+i.value);
+ const [y,m,d]=($("#start").value||"").split("-").map(Number);
+ if(!y)return null;
+ const start=new Date(y,m-1,d), days=[];
+ for(let i=0;i<term;i++){const x=new Date(start);x.setDate(start.getDate()+i);if(wd.includes(x.getDay()))days.push(x)}
+ if(!days.length)return null;
+ const N=days.length, S=streams(scope,type), total=S.reduce((a,s)=>a+s.ch.length,0);
+ const slice=(s,i)=>s.ch.slice(Math.floor(i*s.ch.length/N),Math.floor((i+1)*s.ch.length/N));
+ const weeks=[];let cur=null;
+ days.forEach((dt,i)=>{
+  const mk=monday(dt).getTime();
+  if(!cur||cur.mk!==mk){cur={mk,mon:monday(dt),rows:[]};weeks.push(cur)}
+  cur.rows.push({dt,cells:S.map(s=>fmt(slice(s,i),L))});
+ });
+ return{L,tr,f:fm(tr),S,N,total,days,weeks,who:$("#who").value.trim(),compact:$("#compact").checked};
+}
+const labels=M=>M.S.map(s=>M.tr[s.k]).join(" · ");
+const metaText=M=>{const tr=M.tr,a=M.days[0],b=M.days[M.days.length-1];
+ return `${M.who?tr.who+M.who+" · ":""}${M.f.wk.format(a)} – ${M.f.wk.format(b)} ${b.getFullYear()} · ${tr.summ(M.N,M.total,(M.total/M.N).toFixed(1).replace(/\.0$/,""))}`};
+const weekTitle=(M,w,i)=>{const e=new Date(w.mon);e.setDate(e.getDate()+6);return `${M.tr.wk} ${i+1} · ${M.f.wk.format(w.mon)} – ${M.f.wk.format(e)}`};
+const joined=r=>r.cells.filter(Boolean).join(" · ")||"—";
+
+function render(){
+ const M=build(), out=$("#out");
+ document.documentElement.lang=val("lang");
+ if(!M){out.innerHTML=`<div class="empty">${T[val("lang")].none}</div>`;return}
+ out.classList.toggle("compact",M.compact);
+ let h=`<h2>${M.tr.title}</h2><p class="meta">${metaText(M)}</p>`;
+ if(M.compact&&M.S.length>1)h+=`<p class="meta">${M.tr.ord}${labels(M)}</p>`;
+ h+=`<div class="weeks">`;
+ M.weeks.forEach((w,wi)=>{
+  h+=`<section class="week"><h3>${weekTitle(M,w,wi)}</h3><table>`;
+  if(!M.compact)h+=`<tr><th></th><th></th>${M.S.map(s=>`<th>${M.tr[s.k]}</th>`).join("")}</tr>`;
+  w.rows.forEach(r=>{
+   h+=`<tr><td class="box">☐</td><td class="date">${(M.compact?M.f.short:M.f.full).format(r.dt)}</td>`;
+   h+=M.compact?`<td>${joined(r)}</td>`:r.cells.map(c=>`<td>${c||"—"}</td>`).join("");
+   h+=`</tr>`;
+  });
+  h+=`</table></section>`;
+ });
+ out.innerHTML=h+`</div>`;
+}
+
+// ---------- скачивание файлов ----------
+function dl(content,name,mime){
+ const b=content instanceof Blob?content:new Blob([content],{type:mime});
+ const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+function exportCSV(){
+ const M=build();if(!M)return;
+ const q=s=>`"${String(s).replace(/"/g,'""')}"`;
+ const rows=[[M.tr.date,M.tr.wd,...M.S.map(s=>M.tr[s.k])]];
+ M.weeks.forEach(w=>w.rows.forEach(r=>rows.push([iso(r.dt),M.f.long.format(r.dt),...r.cells])));
+ dl("\ufeff"+rows.map(r=>r.map(q).join(";")).join("\r\n"),"bible-plan.csv","text/csv;charset=utf-8");
+}
+function exportTXT(){
+ const M=build();if(!M)return;
+ const t=[M.tr.title,metaText(M)];
+ if(M.S.length>1)t.push(M.tr.ord+M.S.map(s=>M.tr[s.k]).join(" | "));
+ M.weeks.forEach((w,wi)=>{t.push("",weekTitle(M,w,wi));
+  w.rows.forEach(r=>t.push(`${M.f.full.format(r.dt)}: ${r.cells.filter(Boolean).join(" | ")||"—"}`))});
+ dl(t.join("\r\n"),"bible-plan.txt","text/plain;charset=utf-8");
+}
+function exportICS(){
+ const M=build();if(!M)return;
+ const esc=s=>s.replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,");
+ const fold=l=>{let o="";while(l.length>60){o+=l.slice(0,60)+"\r\n ";l=l.slice(60)}return o+l};
+ const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+ const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//bible-plan//RU","CALSCALE:GREGORIAN","X-WR-CALNAME:"+esc(M.tr.title)];
+ let n=0;
+ M.weeks.forEach(w=>w.rows.forEach(r=>{
+  const nx=new Date(r.dt);nx.setDate(nx.getDate()+1);
+  const desc=M.S.map((s,k)=>r.cells[k]?M.tr[s.k]+": "+r.cells[k]:"").filter(Boolean).join("\n");
+  L.push("BEGIN:VEVENT",`UID:${ymd(r.dt)}-${n++}@bible-plan`,`DTSTAMP:${stamp}`,
+   `DTSTART;VALUE=DATE:${ymd(r.dt)}`,`DTEND;VALUE=DATE:${ymd(nx)}`,
+   "SUMMARY:"+esc(M.tr.pre+joined(r)),"DESCRIPTION:"+esc(desc).replace(/\n/g,"\\n"),"TRANSP:TRANSPARENT","END:VEVENT");
+ }));
+ L.push("END:VCALENDAR");
+ dl(L.map(fold).join("\r\n"),"bible-plan.ics","text/calendar;charset=utf-8");
+}
+
+// ---------- картинки A4 (200 dpi), по файлу на страницу ----------
+function exportImages(){
+ const M=build();if(!M)return;
+ const W=1654,H=2339,MG=96,FONT="Georgia,'Times New Roman',serif";
+ const ext=val("imgf"), mime=ext==="jpg"?"image/jpeg":"image/png";
+ const cols=M.compact?2:1, gap=48, colW=(W-2*MG-gap*(cols-1))/cols;
+ const fs=M.compact?24:28, lh=Math.round(fs*1.35), pd=M.compact?5:8;
+ const boxW=M.compact?40:48, dateW=M.compact?150:210, nS=M.S.length;
+ const textW=colW-boxW-dateW, cellW=M.compact?textW:textW/nS;
+ const mk=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;return c};
+ const g0=mk().getContext("2d");
+ const wrap=(g,t,w)=>{const out=[];let line="";
+  t.split(" ").forEach(x=>{const tt=line?line+" "+x:x;if(g.measureText(tt).width>w&&line){out.push(line);line=x}else line=tt});
+  out.push(line);return out};
+
+ g0.font=`${fs}px ${FONT}`;
+ const showLab=!M.compact&&nS>1;
+ const lay=(w,wi)=>{
+  const rows=w.rows.map(r=>{
+   const blocks=(M.compact?[joined(r)]:r.cells.map(c=>c||"—")).map(t=>wrap(g0,t,cellW-10));
+   return{r,blocks,h:Math.max(...blocks.map(b=>b.length))*lh+pd*2};
+  });
+  return{w,wi,rows,h:fs+22+(showLab?lh:0)+rows.reduce((a,x)=>a+x.h,0)};
+ };
+ // заголовок первой страницы
+ g0.font=`${fs}px ${FONT}`;
+ const metaLines=wrap(g0,metaText(M),W-2*MG);
+ const ordLine=(M.compact&&nS>1)?M.tr.ord+labels(M):"";
+ const topY=MG+46+16+metaLines.length*lh+(ordLine?lh:0)+26, bottom=H-MG-24;
+
+ const pages=[];let col=0,y=0;
+ const np=()=>{pages.push([]);col=0;y=pages.length===1?topY:MG};
+ np();
+ M.weeks.forEach((w,wi)=>{
+  const b=lay(w,wi);
+  if(y+b.h>bottom){if(col+1<cols){col++;y=pages.length===1?topY:MG}else np()}
+  pages[pages.length-1].push({b,col,y});y+=b.h+24;
+ });
+
+ pages.forEach((items,pi)=>{
+  const c=mk(),g=c.getContext("2d");
+  g.fillStyle="#fff";g.fillRect(0,0,W,H);g.textBaseline="alphabetic";
+  if(pi===0){
+   g.fillStyle="#1f2a37";g.font=`bold 46px ${FONT}`;g.fillText(M.tr.title,MG,MG+40);
+   g.font=`${fs}px ${FONT}`;g.fillStyle="#6b7280";
+   let yy=MG+46+16+fs;metaLines.forEach(l=>{g.fillText(l,MG,yy);yy+=lh});
+   if(ordLine)g.fillText(ordLine,MG,yy);
+  }
+  items.forEach(({b,col,y})=>{
+   const x0=MG+col*(colW+gap);let yy=y;
+   g.fillStyle="#2f5d62";g.font=`bold ${fs+2}px ${FONT}`;g.fillText(weekTitle(M,b.w,b.wi),x0,yy+fs);
+   g.strokeStyle="#2f5d62";g.lineWidth=2;g.beginPath();g.moveTo(x0,yy+fs+9);g.lineTo(x0+colW,yy+fs+9);g.stroke();
+   yy+=fs+22;
+   if(showLab){g.fillStyle="#6b7280";g.font=`${fs-4}px ${FONT}`;
+    M.S.forEach((s,k)=>g.fillText(M.tr[s.k],x0+boxW+dateW+k*cellW,yy+lh-10));yy+=lh}
+   b.rows.forEach(rw=>{
+    const base=yy+pd+fs, s=Math.round(fs*0.72);
+    g.strokeStyle="#1f2a37";g.lineWidth=2;g.strokeRect(x0+4,base-s,s,s);
+    g.fillStyle="#6b7280";g.font=`${fs}px ${FONT}`;g.fillText((M.compact?M.f.short:M.f.full).format(rw.r.dt),x0+boxW,base);
+    g.fillStyle="#1f2a37";
+    rw.blocks.forEach((bl,k)=>bl.forEach((t,j)=>g.fillText(t,x0+boxW+dateW+(M.compact?0:k*cellW),base+j*lh)));
+    yy+=rw.h;
+    g.strokeStyle="#d9d5ca";g.lineWidth=1;g.beginPath();g.moveTo(x0,yy);g.lineTo(x0+colW,yy);g.stroke();
+   });
+  });
+  g.fillStyle="#6b7280";g.font=`20px ${FONT}`;g.textAlign="center";
+  g.fillText(`${M.tr.title} · ${pi+1}/${pages.length}`,W/2,H-52);
+  c.toBlob(bl=>setTimeout(()=>dl(bl,`bible-plan-${pi+1}.${ext}`),pi*450),mime,0.92);
+ });
+}
+
+document.querySelectorAll("input").forEach(i=>i.addEventListener("input",render));
+document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{$("#term").value=b.dataset.t;render()}));
+render();
+</script>
+</body>
+</html>
