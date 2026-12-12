@@ -72,72 +72,106 @@ td.date{width:92px;white-space:nowrap;color:var(--mute)}
  td{padding:4px 6px}
  @page{margin:14mm}
 }
+body{background:linear-gradient(180deg,#e6f0ef 0,#f5ede2 100%) fixed}
+.bar{background:linear-gradient(90deg,#1f4e5f,#3a6ea5 55%,#7a5ea8);color:#fff;border-bottom:0;box-shadow:0 2px 10px rgba(31,78,95,.35)}
+.brand{font:600 17px Georgia,serif;margin-right:6px}
+.brand em{font:500 11px system-ui,sans-serif;font-style:normal;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+.bar button.print{background:#f2a93b;color:#1f2a37}
+.bar button.print:hover{background:#f5b95e}
+.bar .act{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.55)}
+.bar .act:hover{background:rgba(255,255,255,.26)}
+.bar .sep{background:rgba(255,255,255,.4)}
+.help summary{border-color:rgba(255,255,255,.65);color:#fff}
+.help div{color:var(--ink)}
+.panel{border-top:4px solid #3a6ea5}
+.panel legend{font-weight:700;padding-left:8px;border-left:4px solid var(--fc,#3a6ea5)}
+.f1{--fc:#2f5d62}.f2{--fc:#3a6ea5}.f3{--fc:#8a5a9e}.f4{--fc:#b8652d}.f5{--fc:#3b7a46}.f6{--fc:#c2410c}.f7{--fc:#0f766e}
+input[type=radio],input[type=checkbox]{accent-color:#3a6ea5}
+.opt:has(input:checked){color:#1f4e5f;font-weight:600}
+.opt small{font-weight:400;color:var(--mute)}
+.days label:has(input:checked){background:#dbeafe;border-color:#3a6ea5}
+.chip:hover{background:#dbeafe}
+.lbl{display:block;margin-bottom:8px}
+.lbl span{display:block;margin-bottom:2px}
+.sheet{border-top:4px solid #7a5ea8}
+.sheet h2{color:#1f4e5f}
+@media print{body{background:#fff}.sheet{border:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.bar .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.seg{display:inline-flex;border:1px solid rgba(255,255,255,.6);border-radius:999px;overflow:hidden}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0}
+.seg span{display:block;padding:4px 11px;font-size:12px;font-weight:700;letter-spacing:.03em}
+.seg input:checked+span{background:#fff;color:#1f4e5f}
+.seg input:focus-visible+span{outline:2px solid #f2a93b;outline-offset:-2px}
+dialog#helpdlg{border:0;border-radius:8px;padding:0;max-width:540px;width:calc(100% - 32px);box-shadow:0 10px 40px rgba(0,0,0,.35);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+dialog#helpdlg::backdrop{background:rgba(31,42,55,.55)}
+.dlg-h{background:linear-gradient(90deg,#1f4e5f,#3a6ea5 55%,#7a5ea8);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:16px}
+.dlg-h button{background:none;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;padding:0 4px}
+.dlg-b{padding:4px 20px 16px}
+.dlg-b p{margin:12px 0}
+.dlg-b .note{color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+@media print{dialog#helpdlg{display:none}}
 </style>
 </head>
 <body>
 <header class="bar">
- <button class="print" type="button" onclick="window.print()">Распечатать</button>
+ <span class="brand"><b data-k="title"></b><em class="ver"></em></span>
+ <button type="button" class="print" onclick="window.print()" data-k="print"></button>
  <span class="sep"></span>
  <button type="button" class="act" onclick="exportCSV()">CSV</button>
  <button type="button" class="act" onclick="exportTXT()">.txt</button>
  <button type="button" class="act" onclick="exportICS()">.ics</button>
- <button type="button" class="act" onclick="exportImages()">Картинки A4</button>
+ <button type="button" class="act" onclick="exportImages()" data-k="imgs"></button>
  <label class="fmt"><input type="radio" name="imgf" value="png" checked>PNG</label>
  <label class="fmt"><input type="radio" name="imgf" value="jpg">JPG</label>
- <details class="help"><summary aria-label="Подсказки">?</summary>
-  <div>
-   <p><b>PDF:</b> нажмите «Распечатать» и в окне печати выберите «Сохранить как PDF».</p>
-   <p><b>Картинки:</b> по одному файлу на страницу A4. Браузер может спросить разрешение на скачивание нескольких файлов.</p>
-   <p><b>CSV</b> открывается в Excel и Google Таблицах, <b>.ics</b> добавляет дни чтения в календарь.</p>
-  </div>
- </details>
+ <span class="sep"></span>
+ <button type="button" class="act" id="linkbtn" onclick="copyLink()" data-k="link"></button>
+ <span class="right">
+  <span class="seg"><label><input type="radio" name="ui" value="uk" checked><span>УКР</span></label><label><input type="radio" name="ui" value="ru"><span>РУС</span></label></span>
+  <button type="button" class="act" onclick="document.getElementById('helpdlg').showModal()" data-k="help"></button>
+ </span>
 </header>
+<dialog id="helpdlg"><div class="dlg-h"><span data-k="ht"></span><button type="button" aria-label="x" onclick="this.closest('dialog').close()">×</button></div>
+ <div class="dlg-b"><p data-h="p1"></p><p data-h="p2"></p><p data-h="p3"></p><p data-h="p4"></p><p data-h="p5"></p><p class="note" data-k="note"></p></div></dialog>
+
 <div class="app">
 <aside class="panel">
- <h1>План чтения Библии</h1>
-
- <fieldset><legend>Что читать</legend>
-  <label class="opt"><input type="radio" name="scope" value="all" checked>Вся Библия</label>
-  <label class="opt"><input type="radio" name="scope" value="nt">Только Новый Завет</label>
-  <label class="opt"><input type="radio" name="scope" value="ntpp">Новый Завет, Псалмы и Притчи</label>
+ <fieldset class="f1"><legend data-k="what"></legend>
+  <label class="opt"><input type="radio" name="scope" value="all" checked><span data-k="all"></span></label>
+  <label class="opt"><input type="radio" name="scope" value="nt"><span data-k="nt"></span></label>
+  <label class="opt"><input type="radio" name="scope" value="ntpp"><span data-k="ntpp"></span></label>
  </fieldset>
-
- <fieldset><legend>Тип плана</legend>
-  <label class="opt"><input type="radio" name="type" value="seq">Последовательный<small>от первой книги до последней</small></label>
-  <label class="opt"><input type="radio" name="type" value="par" checked>Параллельный<small>каждый день: Ветхий и Новый Завет</small></label>
-  <label class="opt"><input type="radio" name="type" value="three">Три потока<small>Ветхий, Новый, Псалмы и Притчи</small></label>
-  <label class="opt"><input type="radio" name="type" value="kind">По типам книг<small>Закон, история, поэзия, пророки, Евангелия, послания</small></label>
+ <fieldset class="f2"><legend data-k="type"></legend>
+  <label class="opt"><input type="radio" name="type" value="seq"><span class="t"><span data-k="seq"></span><small data-k="seqs"></small></span></label>
+  <label class="opt"><input type="radio" name="type" value="par" checked><span class="t"><span data-k="par"></span><small data-k="pars"></small></span></label>
+  <label class="opt"><input type="radio" name="type" value="three"><span class="t"><span data-k="three"></span><small data-k="threes"></small></span></label>
+  <label class="opt"><input type="radio" name="type" value="kind"><span class="t"><span data-k="kind"></span><small data-k="kinds"></small></span></label>
  </fieldset>
-
- <fieldset><legend>Срок, дней</legend>
+ <fieldset class="f3"><legend data-k="term"></legend>
   <input type="number" id="term" min="7" max="1500" value="365">
   <div class="row">
-   <button type="button" class="chip" data-t="365">год</button>
-   <button type="button" class="chip" data-t="182">полгода</button>
-   <button type="button" class="chip" data-t="90">90 дней</button>
+   <button type="button" class="chip" data-t="365" data-k="y"></button>
+   <button type="button" class="chip" data-t="182" data-k="h"></button>
+   <button type="button" class="chip" data-t="90" data-k="d90"></button>
   </div>
  </fieldset>
-
- <fieldset><legend>Дата старта</legend>
+ <fieldset class="f4"><legend data-k="start"></legend>
   <input type="date" id="start">
  </fieldset>
-
- <fieldset><legend>Дни чтения</legend>
+ <fieldset class="f5"><legend data-k="dw"></legend>
   <div class="days" id="days"></div>
-  <small style="color:#6b7280">Остальные дни остаются «на догонялки».</small>
+  <small class="hint" data-k="dws"></small>
  </fieldset>
-
- <fieldset><legend>Вид</legend>
-  <label class="opt"><input type="checkbox" id="compact" checked>Компактный<small>две недели рядом, мельче шрифт</small></label>
+ <fieldset class="f6"><legend data-k="late"></legend>
+  <label class="lbl"><span data-k="done"></span><input type="number" id="done" min="0" max="1500" value="0"></label>
+  <label class="lbl"><span data-k="resume"></span><input type="date" id="resume"></label>
+  <small class="hint" data-k="lates"></small>
  </fieldset>
-
- <fieldset><legend>Язык названий книг</legend>
-  <label class="opt"><input type="radio" name="lang" value="ru" checked>Русский</label>
-  <label class="opt"><input type="radio" name="lang" value="uk">Українська</label>
+ <fieldset class="f7"><legend data-k="view"></legend>
+  <label class="opt"><input type="checkbox" id="compact" checked><span class="t"><span data-k="comp"></span><small data-k="comps"></small></span></label>
  </fieldset>
-
- <fieldset><legend>Для кого (необязательно)</legend>
-  <input type="text" id="who" placeholder="Имя">
+ <fieldset class="f2"><legend data-k="who"></legend>
+  <input type="text" id="who" data-ph="name">
  </fieldset>
 </aside>
 
@@ -157,16 +191,12 @@ const B=[
 ];
 const NT0=39, PS=18, PR=19;
 const T={
- ru:{ot:"Ветхий Завет",nt:"Новый Завет",wis:"Псалмы и Притчи",read:"Чтение",day:"День",title:"План чтения Библии",wk:"Неделя",loc:"ru-RU",date:"Дата",wd:"День недели",pre:"Чтение: ",ord:"Порядок: ",
+ ru:{ui:{title:"План чтения Библии",what:"Что читать",all:"Вся Библия",nt:"Только Новый Завет",ntpp:"Новый Завет, Псалмы и Притчи",type:"Тип плана",seq:"Последовательный",seqs:"от первой книги до последней",par:"Параллельный",pars:"каждый день: Ветхий и Новый Завет",three:"Три потока",threes:"Ветхий, Новый, Псалмы и Притчи",kind:"По типам книг",kinds:"Закон, история, поэзия, пророки, Евангелия, послания",term:"Срок, дней",y:"год",h:"полгода",d90:"90 дней",start:"Дата старта",dw:"Дни чтения",dws:"Остальные дни остаются «на догонялки».",view:"Вид",comp:"Компактный",comps:"две недели рядом, мельче шрифт",lang:"Язык названий книг",who:"Для кого (необязательно)",name:"Имя",late:"Отстал?",done:"Прочитано дней по плану",resume:"Продолжить с даты",lates:"Остаток плана пересчитается до конца срока.",print:"Распечатать",imgs:"Картинки A4",link:"Ссылка",copied:"Скопировано",cont:"Остаток плана",dn:["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],help:"Помощь",close:"Закрыть",ht:"Как пользоваться",p1:"<b>1. План.</b> Выберите, что читать, тип плана, срок, дату старта и дни чтения. План сразу появляется на странице. Остальные дни недели остаются «на догонялки».",p2:"<b>2. Печать и PDF.</b> Нажмите «Распечатать». Чтобы получить PDF, в окне печати выберите «Сохранить как PDF».",p3:"<b>3. Файлы.</b> <b>CSV</b> — для Excel и Google Таблиц; <b>.txt</b> — простой текст для мессенджера; <b>.ics</b> — добавляет дни чтения в календарь; <b>Картинки A4</b> — по одному файлу (PNG или JPG) на страницу.",p4:"<b>4. Отстал?</b> Укажите, сколько дней прочитано по плану, и дату, с которой продолжить. Остаток распределится до конца срока.",p5:"<b>5. Ссылка.</b> Копирует текущие настройки (без даты старта и имени). Работает, если файл лежит на сайте.",note:"План, файлы и картинки всегда на украинском."},ot:"Ветхий Завет",nt:"Новый Завет",wis:"Псалмы и Притчи",read:"Чтение",day:"День",title:"План чтения Библии",wk:"Неделя",loc:"ru-RU",date:"Дата",wd:"День недели",pre:"Чтение: ",ord:"Порядок: ",
   summ:(n,c,p)=>`${n} дней чтения, ${c} глав, в среднем ${p} в день`,none:"Выберите хотя бы один день чтения.",who:"Для: "},
- uk:{ot:"Старий Заповіт",nt:"Новий Заповіт",wis:"Псалми й Приповісті",read:"Читання",day:"День",title:"План читання Біблії",wk:"Тиждень",loc:"uk-UA",date:"Дата",wd:"День тижня",pre:"Читання: ",ord:"Порядок: ",
+ uk:{ui:{title:"План читання Біблії",what:"Що читати",all:"Вся Біблія",nt:"Лише Новий Заповіт",ntpp:"Новий Заповіт, Псалми й Приповісті",type:"Тип плану",seq:"Послідовний",seqs:"від першої книги до останньої",par:"Паралельний",pars:"щодня: Старий і Новий Заповіт",three:"Три потоки",threes:"Старий, Новий, Псалми й Приповісті",kind:"За типами книг",kinds:"Закон, історія, поезія, пророки, Євангелія, послання",term:"Термін, днів",y:"рік",h:"пів року",d90:"90 днів",start:"Дата початку",dw:"Дні читання",dws:"Решта днів лишається «на надолуження».",view:"Вигляд",comp:"Компактний",comps:"два тижні поруч, дрібніший шрифт",lang:"Мова назв книг",who:"Для кого (необов'язково)",name:"Ім'я",late:"Відстав?",done:"Прочитано днів за планом",resume:"Продовжити з дати",lates:"Залишок плану перерахується до кінця терміну.",print:"Друкувати",imgs:"Картинки A4",link:"Посилання",copied:"Скопійовано",cont:"Залишок плану",dn:["Пн","Вт","Ср","Чт","Пт","Сб","Нд"],help:"Допомога",close:"Закрити",ht:"Як користуватися",p1:"<b>1. План.</b> Оберіть, що читати, тип плану, термін, дату початку та дні читання. План одразу з'являється на сторінці. Решта днів тижня — «на надолуження».",p2:"<b>2. Друк і PDF.</b> Натисніть «Друкувати». Щоб отримати PDF, у вікні друку оберіть «Зберегти як PDF».",p3:"<b>3. Файли.</b> <b>CSV</b> — для Excel і Google Таблиць; <b>.txt</b> — звичайний текст для месенджера; <b>.ics</b> — додає дні читання в календар; <b>Картинки A4</b> — по одному файлу (PNG або JPG) на сторінку.",p4:"<b>4. Відстав?</b> Вкажіть, скільки днів прочитано за планом, і дату, з якої продовжити. Залишок розподілиться до кінця терміну.",p5:"<b>5. Посилання.</b> Копіює поточні налаштування (без дати початку та імені). Працює, якщо файл лежить на сайті.",note:"План, файли й картинки завжди українською."},ot:"Старий Заповіт",nt:"Новий Заповіт",wis:"Псалми й Приповісті",read:"Читання",day:"День",title:"План читання Біблії",wk:"Тиждень",loc:"uk-UA",date:"Дата",wd:"День тижня",pre:"Читання: ",ord:"Порядок: ",
   summ:(n,c,p)=>`${n} днів читання, ${c} розділів, у середньому ${p} на день`,none:"Оберіть хоча б один день читання.",who:"Для: "}
 };
 const $=s=>document.querySelector(s), val=n=>document.querySelector(`input[name=${n}]:checked`).value;
-
-// чекбоксы дней недели (Пн..Вс), по умолчанию Пн-Сб
-const dn=[["Пн",1],["Вт",2],["Ср",3],["Чт",4],["Пт",5],["Сб",6],["Вс",0]];
-$("#days").innerHTML=dn.map(([n,v])=>`<label><input type="checkbox" value="${v}" ${v!==0?"checked":""}>${n}</label>`).join("");
 
 // дата по умолчанию: ближайший понедельник (или сегодня)
 const t0=new Date(); $("#start").value=`${t0.getFullYear()}-${String(t0.getMonth()+1).padStart(2,"0")}-${String(t0.getDate()).padStart(2,"0")}`;
@@ -207,15 +237,24 @@ const fm=tr=>({full:new Intl.DateTimeFormat(tr.loc,{weekday:"short",day:"numeric
 
 // Модель плана: из неё строятся экран, печать, CSV, TXT, ICS и картинки
 function build(){
- const L=val("lang"), tr=T[L], scope=val("scope"), type=val("type");
+ const L="uk", tr=T[L], scope=val("scope"), type=val("type");
  const term=Math.max(7,Math.min(1500,parseInt($("#term").value)||365));
  const wd=[...document.querySelectorAll("#days input:checked")].map(i=>+i.value);
  const [y,m,d]=($("#start").value||"").split("-").map(Number);
  if(!y)return null;
- const start=new Date(y,m-1,d), days=[];
+ const start=new Date(y,m-1,d);let days=[];
  for(let i=0;i<term;i++){const x=new Date(start);x.setDate(start.getDate()+i);if(wd.includes(x.getDay()))days.push(x)}
  if(!days.length)return null;
- const N=days.length, S=streams(scope,type), total=S.reduce((a,s)=>a+s.ch.length,0);
+ let S=streams(scope,type), N=days.length;
+ const N0=N, done=Math.max(0,Math.min(N0-1,parseInt($("#done").value)||0)), rs=$("#resume").value;
+ if(done>0||rs){
+  S=S.map(s=>({k:s.k,ch:s.ch.slice(Math.floor(done*s.ch.length/N0))})).filter(s=>s.ch.length);
+  let r0=new Date();r0.setHours(0,0,0,0);
+  if(rs){const [a,b,c]=rs.split("-").map(Number);r0=new Date(a,b-1,c)}
+  days=days.filter(x=>x>=r0);N=days.length;
+  if(!N||!S.length)return null;
+ }
+ const total=S.reduce((a,s)=>a+s.ch.length,0);
  const slice=(s,i)=>s.ch.slice(Math.floor(i*s.ch.length/N),Math.floor((i+1)*s.ch.length/N));
  const weeks=[];let cur=null;
  days.forEach((dt,i)=>{
@@ -223,28 +262,31 @@ function build(){
   if(!cur||cur.mk!==mk){cur={mk,mon:monday(dt),rows:[]};weeks.push(cur)}
   cur.rows.push({dt,cells:S.map(s=>fmt(slice(s,i),L))});
  });
- return{L,tr,f:fm(tr),S,N,total,days,weeks,who:$("#who").value.trim(),compact:$("#compact").checked};
+ return{L,tr,f:fm(tr),S,N,total,days,weeks,late:done>0||!!rs,who:$("#who").value.trim(),compact:$("#compact").checked};
 }
+const SC={ot:"#9a4a2b",nt:"#2c5f9e",wis:"#3b7a46",read:"#2f5d62"}, WK=["#2f5d62","#3a6ea5","#8a5a9e","#b8652d"];
 const labels=M=>M.S.map(s=>M.tr[s.k]).join(" · ");
 const metaText=M=>{const tr=M.tr,a=M.days[0],b=M.days[M.days.length-1];
- return `${M.who?tr.who+M.who+" · ":""}${M.f.wk.format(a)} – ${M.f.wk.format(b)} ${b.getFullYear()} · ${tr.summ(M.N,M.total,(M.total/M.N).toFixed(1).replace(/\.0$/,""))}`};
+ return `${M.late?tr.ui.cont+" · ":""}${M.who?tr.who+M.who+" · ":""}${M.f.wk.format(a)} – ${M.f.wk.format(b)} ${b.getFullYear()} · ${tr.summ(M.N,M.total,(M.total/M.N).toFixed(1).replace(/\.0$/,""))}`};
 const weekTitle=(M,w,i)=>{const e=new Date(w.mon);e.setDate(e.getDate()+6);return `${M.tr.wk} ${i+1} · ${M.f.wk.format(w.mon)} – ${M.f.wk.format(e)}`};
 const joined=r=>r.cells.filter(Boolean).join(" · ")||"—";
+const joinedH=(M,r)=>M.S.map((s,k)=>r.cells[k]?`<span style="color:${SC[s.k]}">${r.cells[k]}</span>`:"").filter(Boolean).join(" · ")||"—";
 
 function render(){
  const M=build(), out=$("#out");
- document.documentElement.lang=val("lang");
- if(!M){out.innerHTML=`<div class="empty">${T[val("lang")].none}</div>`;return}
+ document.documentElement.lang=val("ui");
+ if(!M){out.innerHTML=`<div class="empty">${T[val("ui")].none}</div>`;return}
  out.classList.toggle("compact",M.compact);
  let h=`<h2>${M.tr.title}</h2><p class="meta">${metaText(M)}</p>`;
- if(M.compact&&M.S.length>1)h+=`<p class="meta">${M.tr.ord}${labels(M)}</p>`;
+ if(M.compact&&M.S.length>1)h+=`<p class="meta">${M.tr.ord}${M.S.map(s=>`<b style="color:${SC[s.k]}">${M.tr[s.k]}</b>`).join(" · ")}</p>`;
  h+=`<div class="weeks">`;
  M.weeks.forEach((w,wi)=>{
-  h+=`<section class="week"><h3>${weekTitle(M,w,wi)}</h3><table>`;
-  if(!M.compact)h+=`<tr><th></th><th></th>${M.S.map(s=>`<th>${M.tr[s.k]}</th>`).join("")}</tr>`;
+  const c=WK[wi%4];
+  h+=`<section class="week"><h3 style="color:${c};border-color:${c}">${weekTitle(M,w,wi)}</h3><table>`;
+  if(!M.compact)h+=`<tr><th></th><th></th>${M.S.map(s=>`<th style="color:${SC[s.k]}">${M.tr[s.k]}</th>`).join("")}</tr>`;
   w.rows.forEach(r=>{
-   h+=`<tr><td class="box">☐</td><td class="date">${(M.compact?M.f.short:M.f.full).format(r.dt)}</td>`;
-   h+=M.compact?`<td>${joined(r)}</td>`:r.cells.map(c=>`<td>${c||"—"}</td>`).join("");
+   h+=`<tr><td class="box" style="color:${c}">☐</td><td class="date">${(M.compact?M.f.short:M.f.full).format(r.dt)}</td>`;
+   h+=M.compact?`<td>${joinedH(M,r)}</td>`:r.cells.map((x,k)=>`<td style="color:${SC[M.S[k].k]}">${x||"—"}</td>`).join("");
    h+=`</tr>`;
   });
   h+=`</table></section>`;
@@ -294,7 +336,7 @@ function exportICS(){
 // ---------- картинки A4 (200 dpi), по файлу на страницу ----------
 function exportImages(){
  const M=build();if(!M)return;
- const W=1654,H=2339,MG=96,FONT="Georgia,'Times New Roman',serif";
+ const W=1654,H=2339,MG=96,FONT="Georgia,'Times New Roman',serif",MUTE="#6b7280";
  const ext=val("imgf"), mime=ext==="jpg"?"image/jpeg":"image/png";
  const cols=M.compact?2:1, gap=48, colW=(W-2*MG-gap*(cols-1))/cols;
  const fs=M.compact?24:28, lh=Math.round(fs*1.35), pd=M.compact?5:8;
@@ -302,22 +344,22 @@ function exportImages(){
  const textW=colW-boxW-dateW, cellW=M.compact?textW:textW/nS;
  const mk=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;return c};
  const g0=mk().getContext("2d");
- const wrap=(g,t,w)=>{const out=[];let line="";
-  t.split(" ").forEach(x=>{const tt=line?line+" "+x:x;if(g.measureText(tt).width>w&&line){out.push(line);line=x}else line=tt});
+ const wrap=(g,toks,w)=>{const out=[];let line=[],txt="";
+  toks.forEach(k=>{const tt=txt?txt+" "+k.t:k.t;if(g.measureText(tt).width>w&&line.length){out.push(line);line=[k];txt=k.t}else{line.push(k);txt=tt}});
   out.push(line);return out};
+ const words=(t,c)=>t.split(" ").map(x=>({t:x,c}));
+ const tokC=r=>{const a=[];M.S.forEach((s,k)=>{if(!r.cells[k])return;if(a.length)a.push({t:"·",c:"#9ca3af"});a.push(...words(r.cells[k],SC[s.k]))});return a.length?a:words("—",MUTE)};
 
  g0.font=`${fs}px ${FONT}`;
  const showLab=!M.compact&&nS>1;
  const lay=(w,wi)=>{
   const rows=w.rows.map(r=>{
-   const blocks=(M.compact?[joined(r)]:r.cells.map(c=>c||"—")).map(t=>wrap(g0,t,cellW-10));
+   const blocks=M.compact?[wrap(g0,tokC(r),cellW-10)]:M.S.map((s,k)=>wrap(g0,words(r.cells[k]||"—",r.cells[k]?SC[s.k]:MUTE),cellW-10));
    return{r,blocks,h:Math.max(...blocks.map(b=>b.length))*lh+pd*2};
   });
   return{w,wi,rows,h:fs+22+(showLab?lh:0)+rows.reduce((a,x)=>a+x.h,0)};
  };
- // заголовок первой страницы
- g0.font=`${fs}px ${FONT}`;
- const metaLines=wrap(g0,metaText(M),W-2*MG);
+ const metaLines=wrap(g0,words(metaText(M),MUTE),W-2*MG).map(l=>l.map(k=>k.t).join(" "));
  const ordLine=(M.compact&&nS>1)?M.tr.ord+labels(M):"";
  const topY=MG+46+16+metaLines.length*lh+(ordLine?lh:0)+26, bottom=H-MG-24;
 
@@ -333,38 +375,72 @@ function exportImages(){
  pages.forEach((items,pi)=>{
   const c=mk(),g=c.getContext("2d");
   g.fillStyle="#fff";g.fillRect(0,0,W,H);g.textBaseline="alphabetic";
+  g.fillStyle="#3a6ea5";g.fillRect(0,0,W,14);
   if(pi===0){
-   g.fillStyle="#1f2a37";g.font=`bold 46px ${FONT}`;g.fillText(M.tr.title,MG,MG+40);
-   g.font=`${fs}px ${FONT}`;g.fillStyle="#6b7280";
+   g.fillStyle="#1f4e5f";g.font=`bold 46px ${FONT}`;g.fillText(M.tr.title,MG,MG+40);
+   g.font=`${fs}px ${FONT}`;g.fillStyle=MUTE;
    let yy=MG+46+16+fs;metaLines.forEach(l=>{g.fillText(l,MG,yy);yy+=lh});
    if(ordLine)g.fillText(ordLine,MG,yy);
   }
   items.forEach(({b,col,y})=>{
-   const x0=MG+col*(colW+gap);let yy=y;
-   g.fillStyle="#2f5d62";g.font=`bold ${fs+2}px ${FONT}`;g.fillText(weekTitle(M,b.w,b.wi),x0,yy+fs);
-   g.strokeStyle="#2f5d62";g.lineWidth=2;g.beginPath();g.moveTo(x0,yy+fs+9);g.lineTo(x0+colW,yy+fs+9);g.stroke();
+   const x0=MG+col*(colW+gap), wc=WK[b.wi%4];let yy=y;
+   g.fillStyle=wc;g.font=`bold ${fs+2}px ${FONT}`;g.fillText(weekTitle(M,b.w,b.wi),x0,yy+fs);
+   g.strokeStyle=wc;g.lineWidth=2;g.beginPath();g.moveTo(x0,yy+fs+9);g.lineTo(x0+colW,yy+fs+9);g.stroke();
    yy+=fs+22;
-   if(showLab){g.fillStyle="#6b7280";g.font=`${fs-4}px ${FONT}`;
-    M.S.forEach((s,k)=>g.fillText(M.tr[s.k],x0+boxW+dateW+k*cellW,yy+lh-10));yy+=lh}
+   if(showLab){g.font=`bold ${fs-4}px ${FONT}`;
+    M.S.forEach((s,k)=>{g.fillStyle=SC[s.k];g.fillText(M.tr[s.k],x0+boxW+dateW+k*cellW,yy+lh-10)});yy+=lh}
    b.rows.forEach(rw=>{
     const base=yy+pd+fs, s=Math.round(fs*0.72);
-    g.strokeStyle="#1f2a37";g.lineWidth=2;g.strokeRect(x0+4,base-s,s,s);
-    g.fillStyle="#6b7280";g.font=`${fs}px ${FONT}`;g.fillText((M.compact?M.f.short:M.f.full).format(rw.r.dt),x0+boxW,base);
-    g.fillStyle="#1f2a37";
-    rw.blocks.forEach((bl,k)=>bl.forEach((t,j)=>g.fillText(t,x0+boxW+dateW+(M.compact?0:k*cellW),base+j*lh)));
+    g.strokeStyle=wc;g.lineWidth=2;g.strokeRect(x0+4,base-s,s,s);
+    g.fillStyle=MUTE;g.font=`${fs}px ${FONT}`;g.fillText((M.compact?M.f.short:M.f.full).format(rw.r.dt),x0+boxW,base);
+    rw.blocks.forEach((bl,k)=>bl.forEach((line,j)=>{
+     let x=x0+boxW+dateW+(M.compact?0:k*cellW);
+     line.forEach(t=>{g.fillStyle=t.c;g.fillText(t.t,x,base+j*lh);x+=g.measureText(t.t+" ").width});
+    }));
     yy+=rw.h;
     g.strokeStyle="#d9d5ca";g.lineWidth=1;g.beginPath();g.moveTo(x0,yy);g.lineTo(x0+colW,yy);g.stroke();
    });
   });
-  g.fillStyle="#6b7280";g.font=`20px ${FONT}`;g.textAlign="center";
+  g.fillStyle=MUTE;g.font=`20px ${FONT}`;g.textAlign="center";
   g.fillText(`${M.tr.title} · ${pi+1}/${pages.length}`,W/2,H-52);
   c.toBlob(bl=>setTimeout(()=>dl(bl,`bible-plan-${pi+1}.${ext}`),pi*450),mime,0.92);
  });
 }
 
-document.querySelectorAll("input").forEach(i=>i.addEventListener("input",render));
+// ---------- ссылка с настройками, язык интерфейса, запуск ----------
+const VERSION="2.1";
+function buildDays(){
+ const u=T[val("ui")].ui, first=!document.querySelector("#days input");
+ const cur=new Set([...document.querySelectorAll("#days input:checked")].map(i=>+i.value));
+ $("#days").innerHTML=[1,2,3,4,5,6,0].map((v,i)=>`<label><input type="checkbox" value="${v}" ${(first?v!==0:cur.has(v))?"checked":""}>${u.dn[i]}</label>`).join("");
+}
+function applyUI(){
+ const u=T[val("ui")].ui;
+ document.querySelectorAll("[data-k]").forEach(e=>e.textContent=u[e.dataset.k]);
+ document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=u[e.dataset.ph]);
+ document.querySelectorAll("[data-h]").forEach(e=>e.innerHTML=u[e.dataset.h]);
+ document.title=T[val("ui")].title;buildDays();$(".ver").textContent="v"+VERSION;
+}
+function readHash(){
+ const p=new URLSearchParams(location.hash.slice(1));
+ ["scope","type","ui"].forEach(n=>{if(p.has(n)){const e=document.querySelector(`input[name=${n}][value="${p.get(n)}"]`);if(e)e.checked=true}});
+ if(p.has("term"))$("#term").value=p.get("term");
+ if(p.has("c"))$("#compact").checked=p.get("c")==="1";
+ if(p.has("d")){buildDays();const ds=p.get("d").split(",");document.querySelectorAll("#days input").forEach(i=>i.checked=ds.includes(i.value))}
+}
+function fbCopy(u,ok){const t=document.createElement("textarea");t.value=u;document.body.appendChild(t);t.select();
+ try{document.execCommand("copy");ok()}catch(e){prompt("",u)}t.remove()}
+function copyLink(){
+ const q=new URLSearchParams({scope:val("scope"),type:val("type"),ui:val("ui"),term:$("#term").value,c:$("#compact").checked?"1":"0",
+  d:[...document.querySelectorAll("#days input:checked")].map(i=>i.value).join(",")});
+ const url=location.href.split("#")[0]+"#"+q;
+ const ok=()=>{const b=$("#linkbtn"),t=b.textContent;b.textContent=T[val("ui")].ui.copied;setTimeout(()=>b.textContent=t,1500)};
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(url).then(ok,()=>fbCopy(url,ok));else fbCopy(url,ok);
+}
+document.addEventListener("input",e=>{if(!e.target.matches("input"))return;if(e.target.name==="ui")applyUI();render()});
 document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{$("#term").value=b.dataset.t;render()}));
-render();
+const dlg=$("#helpdlg");dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+buildDays();readHash();applyUI();render();
 </script>
 </body>
 </html>
